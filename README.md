@@ -75,10 +75,10 @@ Abre http://localhost:5173
 
 ```bash
 git init && git add . && git commit -m "Menú web"
-gh repo create home-pizza-disa --public --source=. --push
-gh api repos/{owner}/home-pizza-disa/pages -X POST -f "source[branch]=main" -f "source[path]=/"
+gh repo create comamoschevere --public --source=. --push
+gh api repos/{owner}/comamoschevere/pages -X POST -f "source[branch]=main" -f "source[path]=/"
 ```
-En 1–2 minutos queda en `https://<tu-usuario>.github.io/home-pizza-disa/`.
+En 1–2 minutos queda en `https://<tu-usuario>.github.io/comamoschevere/`.
 Para actualizar después de un cambio: `git add . && git commit -m "cambio" && git push`.
 
 **Sin terminal:** entra a https://app.netlify.com/drop y arrastra la carpeta del proyecto.
