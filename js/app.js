@@ -12,11 +12,58 @@
   try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { cart = []; }
   const saveCart = () => localStorage.setItem(CART_KEY, JSON.stringify(cart));
 
-  // ---------- Pintar el menú ----------
-  function renderMenu() {
-    $("#cats").innerHTML = MENU.map((c) => `<a href="#${c.id}">${esc(c.nombre)}</a>`).join("");
+  // ---------- Navegación por secciones (#/categoria) ----------
+  const catPrices = (cat) => (cat.tipo === "pizza" ? cat.tamanos : cat.items).map((x) => x.precio);
+  const catCount = (cat) => (cat.tipo === "pizza" ? cat.sabores.length : cat.items.length);
 
-    $("#menu").innerHTML = MENU.map((cat) => {
+  function renderNav(activeId) {
+    $("#cats").innerHTML =
+      `<a href="#/" class="${activeId ? "" : "is-active"}">Inicio</a>` +
+      MENU.map((c) => `<a href="#/${c.id}" class="${c.id === activeId ? "is-active" : ""}">${esc(c.nombre)}</a>`).join("");
+    $("#cats .is-active")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+
+  function renderHome() {
+    $("#menu").innerHTML = `
+      <p class="home__lead">¿Qué se te antoja hoy?</p>
+      <div class="tiles">
+        ${MENU.map((cat) => `
+          <a class="tile" href="#/${cat.id}">
+            <span class="tile__name">${esc(cat.nombre)}</span>
+            <span class="tile__meta">${catCount(cat)} ${catCount(cat) === 1 ? "opción" : "opciones"} · desde ${money(Math.min(...catPrices(cat)))}</span>
+          </a>`).join("")}
+      </div>`;
+  }
+
+  function renderCategory(cat) {
+    const i = MENU.indexOf(cat);
+    const prev = MENU[i - 1], next = MENU[i + 1];
+    $("#menu").innerHTML = `
+      <a class="back" href="#/">← Ver todo el menú</a>
+      ${renderSection(cat)}
+      <nav class="pager" aria-label="Otras secciones">
+        ${prev ? `<a href="#/${prev.id}">← ${esc(prev.nombre)}</a>` : "<span></span>"}
+        ${next ? `<a href="#/${next.id}" class="pager__next">${esc(next.nombre)} →</a>` : ""}
+      </nav>`;
+  }
+
+  function route() {
+    const id = location.hash.replace(/^#\/?/, "");
+    const cat = MENU.find((c) => c.id === id);
+    document.body.dataset.view = cat ? "cat" : "home";
+    renderNav(cat?.id);
+    if (cat) {
+      renderCategory(cat);
+      document.title = `${cat.nombre} · ${C.nombre}`;
+    } else {
+      renderHome();
+      document.title = `${C.nombre} · Menú y pedidos`;
+    }
+    window.scrollTo({ top: 0 });
+  }
+  window.addEventListener("hashchange", route);
+
+  function renderSection(cat) {
       let body;
       if (cat.tipo === "pizza") {
         body = `
@@ -43,23 +90,6 @@
           ${cat.nota ? `<p class="cat__note">${esc(cat.nota)}</p>` : ""}
           ${body}
         </section>`;
-    }).join("");
-  }
-
-  // Resalta la categoría visible en la barra superior
-  function watchCategories() {
-    const links = [...document.querySelectorAll(".cats a")];
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        links.forEach((a) => {
-          const on = a.getAttribute("href") === "#" + e.target.id;
-          a.classList.toggle("is-active", on);
-          if (on) a.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-        });
-      });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    document.querySelectorAll(".cat").forEach((s) => io.observe(s));
   }
 
   // ---------- Modal de opciones ----------
@@ -331,8 +361,6 @@
     toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
   }
 
-  renderMenu();
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  watchCategories();
+  route();
   renderCart();
 })();

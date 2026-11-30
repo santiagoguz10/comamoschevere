@@ -2,7 +2,7 @@
 //  CONFIGURACIÓN DEL NEGOCIO  — edita solo este archivo
 // =============================================================
 window.CONFIG = {
-  nombre: "Home Pizza D'Isa",
+  nombre: "Comamos Chevere",
   eslogan: "¡¡¡Sabores que enamoran!!!",
 
   // Número de WhatsApp que recibe los pedidos.
@@ -13,8 +13,8 @@ window.CONFIG = {
   // Déjalo vacío ("") para desactivar el registro en Google Sheets.
   sheetsUrl: "",
 
-  // Prefijo del número de pedido (ej: HP-251130-4821)
-  prefijoPedido: "HP",
+  // Prefijo del número de pedido (ej: CC-251130-4821)
+  prefijoPedido: "CC",
 
   costoCombo: 5500,      // "Lleva cualquier hamburguesa en combo por $5.500 adicionales"
   costoEnvase: 600,      // "Todo envase plástico para llevar tiene un costo adicional de $600"

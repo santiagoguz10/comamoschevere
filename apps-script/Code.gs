@@ -1,5 +1,5 @@
 /**
- * Traza de pedidos — Home Pizza D'Isa
+ * Traza de pedidos — Comamos Chevere
  * Recibe cada pedido de la página web y lo guarda como una fila en esta hoja de cálculo.
  *
  * Instalación (5 min):

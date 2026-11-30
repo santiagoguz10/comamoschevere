@@ -1,4 +1,4 @@
-# Home Pizza D'Isa — Menú web con pedidos por WhatsApp
+# Comamos Chevere — Menú web con pedidos por WhatsApp
 
 Página web del menú del restaurante. El cliente arma su pedido, llena sus datos y lo envía por
 WhatsApp al número del negocio. Cada pedido queda registrado en una hoja de Google Sheets.
@@ -8,7 +8,7 @@ WhatsApp al número del negocio. Cada pedido queda registrado en una hoja de Goo
 - **Mostrar la carta** con la misma estética del menú impreso (negro, banners rosados, títulos amarillos).
 - **Recibir pedidos sin intermediarios**: no hay comisiones de apps de domicilios; el pedido llega
   ordenado y con total al WhatsApp del negocio.
-- **Llevar la traza**: cada pedido tiene un número (ej. `HP-251130-4821`) y queda guardado en
+- **Llevar la traza**: cada pedido tiene un número (ej. `CC-251130-4821`) y queda guardado en
   Google Sheets con fecha, cliente, productos, total y un **Estado** editable
   (Nuevo → Confirmado → En preparación → Enviado → Entregado / Cancelado).
 
@@ -49,7 +49,7 @@ ni espacios: `573001234567`.
 
 ## Traza de pedidos (Google Sheets) — 5 minutos
 
-1. Abre **sheets.new** (crea una hoja nueva) y ponle nombre, ej. "Pedidos Home Pizza".
+1. Abre **sheets.new** (crea una hoja nueva) y ponle nombre, ej. "Pedidos Comamos Chevere".
 2. Menú **Extensiones → Apps Script**. Borra el contenido y pega todo `apps-script/Code.gs`. Guarda (💾).
 3. **Implementar → Nueva implementación** → ⚙️ tipo **Aplicación web**:
    - *Ejecutar como*: **Yo**
