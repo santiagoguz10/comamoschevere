@@ -23,13 +23,13 @@ window.MENU = [
   {
     id: "pizzas",
     nombre: "Pizzas",
-    nota: "Elige el tamaño y el sabor",
+    nota: "Personal hasta 2 sabores · Mediana hasta 3 · Familiar y Jumbo hasta 4",
     tipo: "pizza",
     tamanos: [
-      { nombre: "Personal", precio: 13000 },
-      { nombre: "Mediana", precio: 21000 },
-      { nombre: "Familiar", precio: 27000 },
-      { nombre: "Jumbo", precio: 55000 },
+      { nombre: "Personal", precio: 13000, maxSabores: 2 },
+      { nombre: "Mediana", precio: 21000, maxSabores: 3 },
+      { nombre: "Familiar", precio: 27000, maxSabores: 4 },
+      { nombre: "Jumbo", precio: 55000, maxSabores: 4 },
     ],
     sabores: [
       { nombre: "Hawaiana", desc: "Trozos de piña y jamón" },

@@ -67,12 +67,14 @@
       let body;
       if (cat.tipo === "pizza") {
         body = `
-          <div class="sizes">${cat.tamanos.map((t) => `<div class="size"><small>${esc(t.nombre)}</small><b>${money(t.precio)}</b></div>`).join("")}</div>
+          <div class="sizes">${cat.tamanos.map((t) => `<div class="size"><small>${esc(t.nombre)}</small><b>${money(t.precio)}</b><span>hasta ${t.maxSabores} sabores</span></div>`).join("")}</div>
+          <button class="btn btn--primary build" data-cat="${cat.id}" data-i="-1">Arma tu pizza</button>
+          <p class="group-label sabores-title">Sabores</p>
           ${cat.sabores.map((s, i) => `
             <div class="item">
               <div class="item__head"><span class="item__name">${esc(s.nombre)}</span></div>
               <p class="item__desc">${esc(s.desc)}</p>
-              <button class="add" data-cat="${cat.id}" data-i="${i}" aria-label="Agregar pizza ${esc(s.nombre)}">+</button>
+              <button class="add" data-cat="${cat.id}" data-i="${i}" aria-label="Armar pizza con ${esc(s.nombre)}">+</button>
             </div>`).join("")}`;
       } else {
         body = cat.items.map((it, i) => `
@@ -98,8 +100,9 @@
 
   function openOptions(cat, idx) {
     const isPizza = cat.tipo === "pizza";
-    const item = isPizza ? cat.sabores[idx] : cat.items[idx];
+    const item = isPizza ? (cat.sabores[idx] || null) : cat.items[idx];
     const needsModal = isPizza || cat.combo || item.variantes;
+    if (isPizza) return openPizza(cat, item);
     if (!needsModal) {
       addToCart({ nombre: `${singular(cat)} ${item.nombre}`, precio: item.precio, opciones: [], nota: "" }, 1);
       return;
@@ -111,11 +114,6 @@
     $("#opt-qty").textContent = "1";
 
     let html = "";
-    if (isPizza) {
-      html += `<p class="group-label">Tamaño</p><div class="choices choices--2">` +
-        cat.tamanos.map((t, i) => `<label class="choice"><input type="radio" name="tam" value="${i}" ${i === 0 ? "checked" : ""}/><span>${esc(t.nombre)} <em>${money(t.precio)}</em></span></label>`).join("") +
-        `</div>`;
-    }
     if (item.variantes) {
       html += `<p class="group-label">Elige</p><div class="choices choices--2">` +
         item.variantes.map((v, i) => `<label class="choice"><input type="radio" name="var" value="${esc(v)}" ${i === 0 ? "checked" : ""}/><span>${esc(v)}</span></label>`).join("") +
@@ -132,30 +130,78 @@
     optDialog.showModal();
   }
 
+  // Pizza: se elige un tamaño y hasta N sabores según el tamaño
+  function openPizza(cat, sabor) {
+    pending = { cat, item: null, qty: 1, sabores: sabor ? [sabor.nombre] : [] };
+    $("#opt-title").textContent = "Arma tu pizza";
+    $("#opt-desc").textContent = "Elige el tamaño y los sabores. " + cat.nota + ".";
+    $("#opt-note").value = "";
+    $("#opt-qty").textContent = "1";
+    $("#opt-fields").innerHTML =
+      `<p class="group-label">Tamaño</p><div class="choices choices--2">` +
+      cat.tamanos.map((t, i) => `<label class="choice"><input type="radio" name="tam" value="${i}" ${i === 0 ? "checked" : ""}/><span>${esc(t.nombre)} <em>${money(t.precio)}</em><small>hasta ${t.maxSabores} sabores</small></span></label>`).join("") +
+      `</div>
+      <p class="group-label">Sabores <b id="sab-count"></b></p>
+      <div class="choices choices--2 sabores">` +
+      cat.sabores.map((s) => `<label class="choice"><input type="checkbox" name="sab" value="${esc(s.nombre)}" ${pending.sabores.includes(s.nombre) ? "checked" : ""}/><span>${esc(s.nombre)}<small>${esc(s.desc)}</small></span></label>`).join("") +
+      `</div>`;
+    syncPizza();
+    optDialog.showModal();
+  }
+
+  function pizzaSize() {
+    return pending.cat.tamanos[+$("#opt-form").tam.value];
+  }
+
+  function syncPizza(changed) {
+    const max = pizzaSize().maxSabores;
+    if (changed?.name === "sab") {
+      const v = changed.value;
+      pending.sabores = pending.sabores.filter((x) => x !== v);
+      if (changed.checked) pending.sabores.push(v);
+    }
+    // Si el tamaño nuevo admite menos sabores, se quitan los últimos elegidos
+    if (pending.sabores.length > max) pending.sabores = pending.sabores.slice(0, max);
+    const n = pending.sabores.length;
+    document.querySelectorAll('#opt-form input[name="sab"]').forEach((cb) => {
+      cb.checked = pending.sabores.includes(cb.value);
+      cb.disabled = !cb.checked && n >= max;
+    });
+    $("#sab-count").textContent = `${n}/${max}`;
+    $("#sab-count").classList.toggle("is-full", n === max);
+  }
+
   function currentOptions() {
     const { cat, item } = pending;
     const f = $("#opt-form");
+    if (cat.tipo === "pizza") {
+      const t = pizzaSize();
+      // Sabores en el orden de la carta para que el mismo pedido se agrupe igual
+      const sab = cat.sabores.map((s) => s.nombre).filter((x) => pending.sabores.includes(x));
+      return { nombre: `Pizza ${t.nombre}`, precio: t.precio, opciones: sab.length ? [`${sab.length === 1 ? "Sabor" : "Sabores"}: ${sab.join(", ")}`] : [] };
+    }
     let precio = item.precio || 0;
     const opciones = [];
-    if (cat.tipo === "pizza") {
-      const t = cat.tamanos[+f.tam.value];
-      precio = t.precio;
-      opciones.push(t.nombre);
-    }
     if (item.variantes) opciones.push(f.var.value);
     if (cat.combo && f.combo.value === "1") {
       precio += C.costoCombo;
       opciones.push("En combo");
     }
-    return { precio, opciones };
+    return { nombre: `${singular(cat)} ${item.nombre}`, precio, opciones };
   }
 
   function updateOptButton() {
     const { precio } = currentOptions();
-    $("#opt-add").textContent = `Agregar · ${money(precio * pending.qty)}`;
+    const btn = $("#opt-add");
+    const sinSabor = pending.cat.tipo === "pizza" && pending.sabores.length === 0;
+    btn.disabled = sinSabor;
+    btn.textContent = sinSabor ? "Elige al menos 1 sabor" : `Agregar · ${money(precio * pending.qty)}`;
   }
 
-  $("#opt-form").addEventListener("change", updateOptButton);
+  $("#opt-form").addEventListener("change", (e) => {
+    if (pending?.cat.tipo === "pizza") syncPizza(e.target);
+    updateOptButton();
+  });
   $("#opt-form").addEventListener("click", (e) => {
     const b = e.target.closest("[data-q]");
     if (!b) return;
@@ -165,8 +211,7 @@
   });
   optDialog.addEventListener("close", () => {
     if (optDialog.returnValue === "add" && pending) {
-      const { precio, opciones } = currentOptions();
-      const nombre = pending.cat.tipo === "pizza" ? `Pizza ${pending.item.nombre}` : `${singular(pending.cat)} ${pending.item.nombre}`;
+      const { nombre, precio, opciones } = currentOptions();
       addToCart({ nombre, precio, opciones, nota: $("#opt-note").value.trim() }, pending.qty);
     }
     pending = null;
@@ -232,7 +277,7 @@
   });
 
   $("#menu").addEventListener("click", (e) => {
-    const b = e.target.closest(".add");
+    const b = e.target.closest(".add, .build");
     if (!b) return;
     openOptions(MENU.find((c) => c.id === b.dataset.cat), +b.dataset.i);
   });

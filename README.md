@@ -85,7 +85,7 @@ Para actualizar después de un cambio: `git add . && git commit -m "cambio" && g
 
 ## Cómo funciona el pedido
 
-1. El cliente toca **+** en un plato (hamburguesas preguntan si va en combo; pizzas, el tamaño).
+1. El cliente toca **+** en un plato (hamburguesas preguntan si va en combo; en pizzas se elige el tamaño y varios sabores: Personal hasta 2, Mediana hasta 3, Familiar y Jumbo hasta 4 — se cambia con `maxSabores` en `js/menu.js`).
 2. El carrito se guarda en el navegador (no se pierde si recarga).
 3. Al enviar: se valida el formulario, se genera el número de pedido, se registra en Google Sheets
    y se abre WhatsApp con el mensaje listo; el cliente solo presiona *Enviar*.

@@ -238,6 +238,15 @@ body[data-view="cat"] .hero__title { font-size: clamp(26px, 6vw, 40px); }
 }
 .size small { display: block; color: var(--muted); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
 .size b { font-size: 16px; }
+.size span { display: block; margin-top: 2px; color: var(--yellow); font-size: 11px; font-weight: 700; }
+.build { width: 100%; margin-bottom: 18px; }
+.sabores-title { margin-top: 4px; }
+.choice small { display: block; width: 100%; color: var(--muted); font-size: 12px; font-weight: 600; font-style: italic; }
+.choice span { flex-wrap: wrap; }
+.choice input:disabled + span { opacity: .35; cursor: not-allowed; }
+#sab-count { margin-left: 6px; color: var(--yellow); }
+#sab-count.is-full { color: var(--pink); }
+.sheet__body { max-height: 92vh; overflow-y: auto; }
 
 /* ---------- Información ---------- */
 .info {
