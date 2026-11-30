@@ -11,7 +11,7 @@ window.CONFIG = {
 
   // URL del Web App de Google Apps Script (ver README → "Traza de pedidos").
   // Déjalo vacío ("") para desactivar el registro en Google Sheets.
-  sheetsUrl: "",
+  sheetsUrl: "https://script.google.com/macros/s/AKfycbwMdM675uNZpotzC91-nrXcqD7YGNaHEyp03LWKCTPYOsv--LT964Bl1oyqoMUDb6e_WQ/exec",
 
   // Prefijo del número de pedido (ej: CC-251130-4821)
   prefijoPedido: "CC",
