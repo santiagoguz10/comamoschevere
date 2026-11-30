@@ -7,7 +7,7 @@ window.CONFIG = {
 
   // Número de WhatsApp que recibe los pedidos.
   // Formato internacional SIN "+", espacios ni guiones. Ej: Colombia 57 + 3001234567
-  whatsapp: "573144412507",
+  whatsapp: "573177305550",
 
   // URL del Web App de Google Apps Script (ver README → "Traza de pedidos").
   // Déjalo vacío ("") para desactivar el registro en Google Sheets.
