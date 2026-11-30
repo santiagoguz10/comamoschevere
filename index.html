@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Home Pizza D'Isa · Menú y pedidos</title>
+  <meta name="description" content="Hamburguesas, pizzas, salchipapas, dorilocos y más. Arma tu pedido y envíalo por WhatsApp." />
+  <meta name="theme-color" content="#000000" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sancreek&family=Chewy&family=Mulish:ital,wght@0,500;0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <p class="hero__menu">Menú</p>
+    <h1 class="hero__title">Home Pizza D'Isa</h1>
+    <p class="hero__tag">¡¡¡Sabores que enamoran!!!</p>
+  </header>
+
+  <nav class="cats" id="cats" aria-label="Categorías"></nav>
+
+  <main class="menu" id="menu"></main>
+
+  <section class="info">
+    <p><strong>Domicilios</strong> con costo adicional según la ubicación.</p>
+    <p>Todo envase plástico para llevar tiene un costo adicional de <strong>$600</strong>.</p>
+  </section>
+
+  <footer class="foot">
+    <span>Home Pizza D'Isa</span>
+  </footer>
+
+  <!-- Botón flotante del carrito -->
+  <button class="cartbar" id="cartbar" hidden>
+    <span class="cartbar__count" id="cartbar-count">0</span>
+    <span>Ver pedido</span>
+    <span class="cartbar__total" id="cartbar-total">$0</span>
+  </button>
+
+  <!-- Modal de opciones del plato -->
+  <dialog class="sheet" id="opt-dialog">
+    <form method="dialog" class="sheet__body" id="opt-form">
+      <button class="sheet__close" value="cancel" aria-label="Cerrar">×</button>
+      <h3 class="sheet__title" id="opt-title"></h3>
+      <p class="sheet__desc" id="opt-desc"></p>
+      <div id="opt-fields"></div>
+      <label class="field">
+        <span>Indicaciones (opcional)</span>
+        <input type="text" id="opt-note" placeholder="Ej: sin cebolla" maxlength="80" />
+      </label>
+      <div class="qty-row">
+        <div class="qty">
+          <button type="button" data-q="-1" aria-label="Menos">−</button>
+          <output id="opt-qty">1</output>
+          <button type="button" data-q="1" aria-label="Más">+</button>
+        </div>
+        <button class="btn btn--primary" value="add" id="opt-add">Agregar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Panel del pedido -->
+  <dialog class="sheet sheet--cart" id="cart-dialog">
+    <div class="sheet__body">
+      <button class="sheet__close" id="cart-close" aria-label="Cerrar">×</button>
+      <h3 class="sheet__title">Tu pedido</h3>
+      <ul class="cart" id="cart-list"></ul>
+      <p class="cart__empty" id="cart-empty">Aún no has agregado nada.</p>
+
+      <form id="checkout" class="checkout" novalidate>
+        <div class="cart__sum">
+          <span>Subtotal</span><strong id="cart-subtotal">$0</strong>
+        </div>
+
+        <fieldset class="seg">
+          <legend>¿Cómo lo recibes?</legend>
+          <label><input type="radio" name="entrega" value="Domicilio" checked /> <span>Domicilio</span></label>
+          <label><input type="radio" name="entrega" value="Recoger en el local" /> <span>Recoger</span></label>
+          <label><input type="radio" name="entrega" value="Comer en el local" /> <span>En el local</span></label>
+        </fieldset>
+
+        <label class="field"><span>Nombre *</span>
+          <input name="nombre" required autocomplete="name" maxlength="60" /></label>
+        <label class="field"><span>Celular *</span>
+          <input name="telefono" required type="tel" inputmode="tel" autocomplete="tel" maxlength="20" /></label>
+        <div id="addr-fields">
+          <label class="field"><span>Dirección *</span>
+            <input name="direccion" autocomplete="street-address" maxlength="120" /></label>
+          <label class="field"><span>Barrio / referencia</span>
+            <input name="barrio" maxlength="80" /></label>
+        </div>
+        <label class="field"><span>Método de pago</span>
+          <select name="pago" id="pago"></select></label>
+        <label class="field"><span>Notas del pedido</span>
+          <textarea name="notas" rows="2" maxlength="300" placeholder="Ej: tocar el timbre, cambio de $50.000…"></textarea></label>
+
+        <p class="fine" id="fine-print"></p>
+        <p class="error" id="form-error" role="alert"></p>
+        <button class="btn btn--wa" type="submit" id="send">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3Z"/></svg>
+          Enviar pedido por WhatsApp
+        </button>
+      </form>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/menu.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
