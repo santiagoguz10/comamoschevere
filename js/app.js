@@ -101,12 +101,8 @@
   function openOptions(cat, idx) {
     const isPizza = cat.tipo === "pizza";
     const item = isPizza ? (cat.sabores[idx] || null) : cat.items[idx];
-    const needsModal = isPizza || cat.combo || item.variantes;
     if (isPizza) return openPizza(cat, item);
-    if (!needsModal) {
-      addToCart({ nombre: `${singular(cat)} ${item.nombre}`, precio: item.precio, opciones: [], nota: "" }, 1);
-      return;
-    }
+    // Todos los productos abren la confirmación con notas opcionales
     pending = { cat, item, qty: 1 };
     $("#opt-title").textContent = isPizza ? `Pizza ${item.nombre}` : `${singular(cat)} ${item.nombre}`;
     $("#opt-desc").textContent = item.desc || "";
@@ -126,14 +122,54 @@
       </div>`;
     }
     $("#opt-fields").innerHTML = html;
+    renderChips(cat.compacto ? [] : noteSuggestions(item.desc));
     updateOptButton();
     optDialog.showModal();
   }
+
+  // Sugerencias rápidas de notas ("Sin cebolla", "Sin queso"...) según los ingredientes del plato
+  const INGREDIENTES = ["cebolla", "queso", "tomate", "lechuga", "papa ripio", "tocineta", "jamón", "huevo de codorniz", "pico de gallo", "maíz", "champiñón", "piña", "chorizo", "salsa BBQ", "salsa de aguacate", "nachos"];
+  function noteSuggestions(desc = "") {
+    const d = desc.toLowerCase();
+    const found = INGREDIENTES.filter((x) => d.includes(x.toLowerCase().replace("champiñón", "champiñ")));
+    return [...found.map((x) => "Sin " + x), "Sin salsas"].slice(0, 9);
+  }
+
+  function renderChips(list) {
+    $("#opt-chips").innerHTML = list.map((t) => `<button type="button" class="chip" data-chip="${esc(t)}">${esc(t)}</button>`).join("");
+    $("#opt-chips").hidden = list.length === 0;
+  }
+
+  function noteParts() {
+    return $("#opt-note").value.split(",").map((x) => x.trim()).filter(Boolean);
+  }
+  function syncChips() {
+    const parts = noteParts().map((x) => x.toLowerCase());
+    document.querySelectorAll("#opt-chips .chip").forEach((c) =>
+      c.classList.toggle("is-on", parts.includes(c.dataset.chip.toLowerCase()))
+    );
+  }
+  $("#opt-chips").addEventListener("click", (e) => {
+    const c = e.target.closest(".chip");
+    if (!c) return;
+    const t = c.dataset.chip;
+    let parts = noteParts();
+    const i = parts.findIndex((x) => x.toLowerCase() === t.toLowerCase());
+    if (i >= 0) parts.splice(i, 1); else parts.push(t);
+    $("#opt-note").value = parts.join(", ").slice(0, 120);
+    syncChips();
+  });
+  $("#opt-note").addEventListener("input", syncChips);
+  // Enter en la nota confirma el producto (en vez de cerrar la ventana)
+  $("#opt-note").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); if (!$("#opt-add").disabled) $("#opt-add").click(); }
+  });
 
   // Pizza: se elige un tamaño y hasta N sabores según el tamaño
   function openPizza(cat, sabor) {
     pending = { cat, item: null, qty: 1, sabores: sabor ? [sabor.nombre] : [] };
     $("#opt-title").textContent = "Arma tu pizza";
+    renderChips([]);
     $("#opt-desc").textContent = "Elige el tamaño y los sabores. " + cat.nota + ".";
     $("#opt-note").value = "";
     $("#opt-qty").textContent = "1";
@@ -195,7 +231,7 @@
     const btn = $("#opt-add");
     const sinSabor = pending.cat.tipo === "pizza" && pending.sabores.length === 0;
     btn.disabled = sinSabor;
-    btn.textContent = sinSabor ? "Elige al menos 1 sabor" : `Agregar · ${money(precio * pending.qty)}`;
+    btn.textContent = sinSabor ? "Elige al menos 1 sabor" : `Agregar al pedido · ${money(precio * pending.qty)}`;
   }
 
   $("#opt-form").addEventListener("change", (e) => {
@@ -236,7 +272,7 @@
     else cart.push({ ...line, key, qty });
     saveCart();
     renderCart();
-    toast(`Agregado: ${line.nombre}`);
+    toast(`✓ ${qty > 1 ? qty + " x " : ""}${line.nombre} agregado al pedido`);
     const bar = $("#cartbar");
     bar.classList.remove("bump"); void bar.offsetWidth; bar.classList.add("bump");
   }

@@ -47,9 +47,10 @@
       <p class="sheet__desc" id="opt-desc"></p>
       <div id="opt-fields"></div>
       <label class="field">
-        <span>Indicaciones (opcional)</span>
-        <input type="text" id="opt-note" placeholder="Ej: sin cebolla" maxlength="80" />
+        <span>Notas (opcional)</span>
+        <input type="text" id="opt-note" placeholder="Ej: sin cebolla, sin queso, salsas aparte…" maxlength="120" autocomplete="off" />
       </label>
+      <div class="chips" id="opt-chips" aria-label="Notas rápidas"></div>
       <div class="qty-row">
         <div class="qty">
           <button type="button" data-q="-1" aria-label="Menos">−</button>
