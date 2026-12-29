@@ -263,6 +263,43 @@
     return (map[cat.id] ?? cat.nombre).trim();
   }
 
+  // ---------- Precios al día ----------
+  // El carrito queda guardado en el navegador: al abrir la página se compara con la carta
+  // actual para no cobrar precios viejos ni pedir platos que ya no existen.
+  function currentPrice(line) {
+    for (const cat of MENU) {
+      if (cat.tipo === "pizza") {
+        const t = cat.tamanos.find((x) => `Pizza ${x.nombre}` === line.nombre);
+        if (t) return t.precio;
+        continue;
+      }
+      const it = cat.items.find((x) => `${singular(cat)} ${x.nombre}`.trim() === line.nombre);
+      if (it) return it.precio + (cat.combo && line.opciones.includes("En combo") ? C.costoCombo : 0);
+    }
+    return null;
+  }
+
+  function refreshPrices() {
+    const cambios = [];
+    cart = cart.filter((l) => {
+      const precio = currentPrice(l);
+      if (precio === null) {
+        cambios.push(`${l.nombre}: ya no está disponible y se quitó del pedido`);
+        return false;
+      }
+      if (precio !== l.precio) {
+        cambios.push(`${l.nombre}: antes ${money(l.precio)}, ahora ${money(precio)}`);
+        l.precio = precio;
+      }
+      return true;
+    });
+    if (!cambios.length) return;
+    saveCart();
+    $("#cart-changes").innerHTML =
+      `<strong>La carta cambió desde tu última visita</strong><ul>${cambios.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>`;
+    $("#cart-changes").hidden = false;
+  }
+
   // ---------- Carrito ----------
   function addToCart(line, qty) {
     line.nombre = line.nombre.trim();
@@ -342,6 +379,43 @@
   form.addEventListener("change", (e) => { if (e.target.name === "entrega") toggleAddress(); });
   toggleAddress();
 
+  // ---------- Pedido por confirmar ----------
+  // La página no puede saber si el cliente envió el mensaje en WhatsApp. Por eso el carrito
+  // se conserva hasta que él confirme que lo envió.
+  const PENDING_KEY = "hpd_pending_v1";
+  let sent = null; // { id, firma, subtotal, waUrl, datos, preguntar }
+  try { sent = JSON.parse(localStorage.getItem(PENDING_KEY)); } catch {}
+  const saveSent = () => sent ? localStorage.setItem(PENDING_KEY, JSON.stringify(sent)) : localStorage.removeItem(PENDING_KEY);
+  const sentDialog = $("#sent-dialog");
+
+  function askSent() {
+    if (!sent?.preguntar || sentDialog.open) return;
+    $("#sent-id").textContent = sent.id;
+    // Si los precios cambiaron, el mensaje ya escrito no sirve: hay que revisar el pedido
+    $("#sent-retry").hidden = subtotal() !== sent.subtotal;
+    sentDialog.returnValue = "";
+    sentDialog.showModal();
+  }
+
+  $("#sent-retry").addEventListener("click", () => { window.location.href = sent.waUrl; });
+  sentDialog.addEventListener("close", () => {
+    if (sentDialog.returnValue === "yes") {
+      sent = null;
+      saveSent();
+      cart = [];
+      saveCart();
+      renderCart();
+      form.notas.value = "";
+      $("#cart-changes").hidden = true;
+      toast("¡Gracias por tu pedido!");
+      return;
+    }
+    // Volver al pedido: el carrito sigue intacto
+    sent.preguntar = false;
+    saveSent();
+    if (cart.length) $("#cart-dialog").showModal();
+  });
+
   function orderId() {
     const d = new Date();
     const p = (n) => String(n).padStart(2, "0");
@@ -404,8 +478,12 @@
     if (data.telefono.replace(/\D/g, "").length < 7) return (err.textContent = "Escribe un celular válido."), form.telefono.focus();
     if (data.entrega === "Domicilio" && !data.direccion) return (err.textContent = "Escribe la dirección de entrega."), form.direccion.focus();
 
+    // Mismo pedido reenviado sin cambios: conserva el número y no se registra otra vez
+    const firma = JSON.stringify([data, cart]);
+    const repetido = sent?.firma === firma;
+
     const order = {
-      id: orderId(),
+      id: repetido ? sent.id : orderId(),
       fecha: new Date().toISOString(),
       ...data,
       items: cart.map((l) => ({ ...l })),
@@ -420,15 +498,13 @@
     btn.disabled = true;
 
     // Registrar (máx. 1.5 s de espera) y luego abrir WhatsApp
-    await Promise.race([logOrder(order), new Promise((r) => setTimeout(r, 1500))]);
+    if (!repetido) await Promise.race([logOrder(order), new Promise((r) => setTimeout(r, 1500))]);
 
-    cart = [];
-    saveCart();
-    renderCart();
-    form.notas.value = "";
+    sent = { id: order.id, firma, subtotal: order.subtotal, waUrl, datos: data, preguntar: true };
+    saveSent();
     btn.disabled = false;
     $("#cart-dialog").close();
-    toast(`Pedido ${order.id} listo. Abriendo WhatsApp…`);
+    askSent();
     window.location.href = waUrl;
   });
 
@@ -443,5 +519,15 @@
   }
 
   route();
+  refreshPrices();
   renderCart();
+  if (sent && cart.length) {
+    ["entrega", "pago", "notas"].forEach((k) => { if (sent.datos[k]) form[k].value = sent.datos[k]; });
+    toggleAddress();
+    askSent();
+  } else if (sent) {
+    sent = null;
+    saveSent();
+  }
+  if (!$("#cart-changes").hidden && !sentDialog.open) toast("Actualizamos los precios de tu pedido");
 })();

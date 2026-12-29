@@ -361,6 +361,10 @@ body[data-view="cat"] .hero__title { font-size: clamp(26px, 6vw, 40px); }
 }
 .btn--primary { background: var(--pink); color: #fff; }
 .btn--wa { width: 100%; background: var(--wa); color: #04260f; margin-top: 4px; }
+.btn--ghost { background: transparent; border: 1px solid #333; color: var(--cream); }
+.btn[hidden] { display: none; }
+.sent { display: grid; gap: 10px; }
+.sent .btn { width: 100%; margin: 0; }
 .btn:disabled { opacity: .5; cursor: progress; }
 
 /* ---------- Carrito ---------- */
@@ -375,6 +379,13 @@ body[data-view="cat"] .hero__title { font-size: clamp(26px, 6vw, 40px); }
 .cart li .qty { grid-column: 2; grid-row: 2; justify-self: end; }
 .cart li .qty button { width: 32px; height: 32px; font-size: 18px; }
 .cart__empty { color: var(--muted); text-align: center; padding: 20px 0; }
+.cart__changes {
+  margin: 12px 0 0; padding: 12px 14px;
+  border: 1px solid var(--yellow); border-radius: 10px;
+  font-size: 13.5px;
+}
+.cart__changes strong { color: var(--yellow); }
+.cart__changes ul { margin: 6px 0 0; padding-left: 18px; }
 .cart__sum { display: flex; justify-content: space-between; font-size: 18px; padding: 14px 0; }
 .cart__sum strong { color: var(--yellow); }
 

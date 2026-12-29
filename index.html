@@ -67,6 +67,7 @@
     <div class="sheet__body">
       <button class="sheet__close" id="cart-close" aria-label="Cerrar">×</button>
       <h3 class="sheet__title">Tu pedido</h3>
+      <div class="cart__changes" id="cart-changes" role="status" hidden></div>
       <ul class="cart" id="cart-list"></ul>
       <p class="cart__empty" id="cart-empty">Aún no has agregado nada.</p>
 
@@ -105,6 +106,17 @@
         </button>
       </form>
     </div>
+  </dialog>
+
+  <!-- Confirmación de envío por WhatsApp -->
+  <dialog class="sheet" id="sent-dialog" aria-labelledby="sent-title">
+    <form method="dialog" class="sheet__body sent">
+      <h3 class="sheet__title" id="sent-title">¿Enviaste el pedido?</h3>
+      <p class="sheet__desc">Tu pedido <strong id="sent-id"></strong> solo nos llega cuando envías el mensaje en WhatsApp.</p>
+      <button class="btn btn--primary" value="yes">Sí, ya lo envié</button>
+      <button class="btn btn--wa" type="button" id="sent-retry">Abrir WhatsApp de nuevo</button>
+      <button class="btn btn--ghost" value="edit">Volver a mi pedido</button>
+    </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
